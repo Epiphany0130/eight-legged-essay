@@ -1,0 +1,17 @@
+[Unit]
+Description=Eight-Legged Essay Backend Service
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=dev
+WorkingDirectory=/opt/eightleggedessay
+EnvironmentFile=/opt/eightleggedessay/.env
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -jar /opt/eightleggedessay/bagu-backend.jar
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
