@@ -92,6 +92,15 @@ class AiPracticeTest {
     }
 
     @Test
+    void scoreThresholdsMapToMasteryForFastInternshipPrep() {
+        assertThat(PracticeEvaluationService.resolveMastery(null, 60)).isEqualTo("MASTERED");
+        assertThat(PracticeEvaluationService.resolveMastery(null, 75)).isEqualTo("MASTERED");
+        assertThat(PracticeEvaluationService.resolveMastery(null, 59)).isEqualTo("VAGUE");
+        assertThat(PracticeEvaluationService.resolveMastery(null, 35)).isEqualTo("VAGUE");
+        assertThat(PracticeEvaluationService.resolveMastery(null, 34)).isEqualTo("UNKNOWN");
+    }
+
+    @Test
     void evaluateSavesAttemptAndTutorStreamsSseReply() throws Exception {
         String adminToken = loginAdmin();
         String userToken = registerUser("ai_user_1");

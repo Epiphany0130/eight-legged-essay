@@ -141,12 +141,20 @@ public class PdfParserService {
             boolean isLargeHeading = b.fontSize >= categoryThreshold && text.length() <= 60;
             boolean isQuestionHeading = isQuestionLine(b, questionThreshold, categoryThreshold);
 
-            if (isLargeHeading && !text.endsWith("？") && !text.endsWith("?") && (SECTION_KEYWORDS.matcher(text).matches() || text.length() <= 30)) {
-                flushQuestion(items, currentCategory, currentTitle, currentAnswer);
-                currentTitle = null;
-                currentAnswer.setLength(0);
-                currentCategory = cleanHeading(text);
-                continue;
+            if (isLargeHeading && !text.endsWith("？") && !text.endsWith("?")) {
+                String major = detectMajorCategory(text);
+                if (major != null) {
+                    flushQuestion(items, currentCategory, currentTitle, currentAnswer);
+                    currentTitle = null;
+                    currentAnswer.setLength(0);
+                    currentCategory = major;
+                    continue;
+                }
+                // Non-major large headings stay inside the current major category
+                if (currentTitle == null && (SECTION_KEYWORDS.matcher(text).matches() || text.length() <= 30)) {
+                    currentCategory = cleanHeading(text);
+                    continue;
+                }
             }
 
             if (isQuestionHeading) {
@@ -195,6 +203,25 @@ public class PdfParserService {
                 || text.equals("字数统计")
                 || text.matches("^\\d+\\s*题$")
                 || text.matches("^[\\d.]+w\\s*字$");
+    }
+
+    static String detectMajorCategory(String heading) {
+        if (heading == null) return null;
+        String s = heading.trim();
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.contains("java基础") || lower.contains("java 基础") || lower.equals("javase") || lower.equals("java basics")) return "JavaSE";
+        if (lower.contains("java集合") || lower.contains("java 集合") || lower.contains("集合面试题")) return "Java集合";
+        if (lower.contains("java并发") || lower.contains("java 并发") || lower.contains("并发编程")) return "Java并发";
+        if (lower.contains("jvm") || lower.contains("java虚拟机") || lower.contains("java 虚拟机")) return "JVM";
+        if (lower.contains("spring")) return "Spring";
+        if (lower.contains("mysql")) return "MySQL";
+        if (lower.contains("redis")) return "Redis";
+        if (lower.contains("消息队列") || lower.contains("kafka") || lower.contains("rabbitmq") || lower.contains("rocketmq")) return "消息队列";
+        if (lower.contains("计算机网络") || lower.contains("网络面试题")) return "计算机网络";
+        if (lower.contains("操作系统")) return "操作系统";
+        if (lower.contains("分布式")) return "分布式";
+        if (lower.contains("系统设计")) return "系统设计";
+        return null;
     }
 
     private String cleanHeading(String text) {

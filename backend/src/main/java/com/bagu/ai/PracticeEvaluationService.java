@@ -50,12 +50,13 @@ public class PracticeEvaluationService {
 
         String ref = truncate(stripImages(question.getAnswerMarkdown()), MAX_REF_CHARS);
         String systemPrompt = """
-                你是严苛但友善的 Java 后端面试官。请结合参考答案，点评候选人的口述/文字回答。
-                重要：候选人的回答可能来自浏览器语音转文字，经常出现同音字、中英文专业术语识别错误（例如把 HashMap 识别成“哈希麦普”、synchronized 识别成“新克莱兹”、B+树 识别成“B加数”、MVCC 识别成“MVC”、InnoDB 识别成“因诺DB”等）。
-                请你务必结合题目语境与发音先做智能语义纠错，按候选人实际想表达的技术含义评分，不要因为语音识别错别字而误扣分！
+                你是友善务实的 Java 后端实习面试官。请结合参考答案，点评候选人的口述/文字回答。
+                重要：
+                1. 候选人的回答可能来自浏览器语音转文字，经常出现同音字、中英文专业术语识别错误（例如把 HashMap 识别成“哈希麦普”、synchronized 识别成“新克莱兹”、B+树 识别成“B加数”、MVCC 识别成“MVC”、InnoDB 识别成“因诺DB”等）。请务必结合题目语境与发音先做智能语义纠错，按候选人实际想表达的技术含义评分，不要因为语音识别错别字而误扣分！
+                2. 这是实习面试快速过题场景：只要候选人能讲清核心原理和主要要点，即可给 60 分以上（MASTERED），不必苛求背诵全部冷门细节；补充细节放在 suggestions 里提醒即可。
                 只输出合法 JSON，不要包含 Markdown 代码块或额外文字，字段如下：
                 {"score":0-100整数,"suggestedMastery":"UNKNOWN|VAGUE|MASTERED","correctedAnswer":"若发现明显语音识别错词则给出纠错后的候选人原意，无明显错词可返回空字符串","summary":"2句以内总评","coveredPoints":["答对的要点"],"missingPoints":["遗漏或有误的点"],"suggestions":["面试表达与结构调整建议"]}
-                评分与掌握度参考：>=80 分 MASTERED（已掌握），50-79 分 VAGUE（模糊），<50 分 UNKNOWN（不会）。
+                评分与掌握度标准：>=60 分 MASTERED（已掌握，实习口述过关），35-59 分 VAGUE（模糊，需二刷），<35 分 UNKNOWN（不会）。
                 """;
         String userPrompt = "【题目】" + question.getTitle()
                 + "\n【参考答案要点】\n" + ref
@@ -118,17 +119,9 @@ public class PracticeEvaluationService {
     }
 
     static String resolveMastery(String suggested, int score) {
-        if (suggested != null && !suggested.isBlank()) {
-            try {
-                MasteryStatus st = MasteryStatus.fromString(suggested);
-                if (st == MasteryStatus.UNKNOWN || st == MasteryStatus.VAGUE || st == MasteryStatus.MASTERED) {
-                    return st.name();
-                }
-            } catch (IllegalArgumentException ignored) {
-            }
-        }
-        if (score >= 80) return MasteryStatus.MASTERED.name();
-        if (score >= 50) return MasteryStatus.VAGUE.name();
+        // Score thresholds are the primary rule: >=60 MASTERED, 35-59 VAGUE, <35 UNKNOWN
+        if (score >= 60) return MasteryStatus.MASTERED.name();
+        if (score >= 35) return MasteryStatus.VAGUE.name();
         return MasteryStatus.UNKNOWN.name();
     }
 

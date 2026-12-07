@@ -95,7 +95,7 @@ class PdfParserServiceTest {
 
         assertThat(result.items()).hasSize(2);
         assertThat(result.imageUrls()).hasSize(1);
-        assertThat(result.items().get(0).categoryName()).isEqualTo("Java Basics");
+        assertThat(result.items().get(0).categoryName()).isEqualTo("JavaSE");
         assertThat(result.items().get(0).title()).isEqualTo("What is JVM?");
         assertThat(result.items().get(0).answerMarkdown()).contains("![配图](/eightleggedessay/uploads/images/draft-test-1/");
         assertThat(result.items().get(1).title()).isEqualTo("What is HashMap?");
