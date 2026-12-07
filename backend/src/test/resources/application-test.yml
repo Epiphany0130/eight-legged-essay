@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:bagu_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    secret: test-secret-key-with-at-least-32-characters-for-hmac-sha256-signing
+    expiration-ms: 3600000
+  auth:
+    register-invite-code: test-invite
+    admin-username: admin
+    admin-password: AdminPassword123!
+  storage:
+    image-dir: ${java.io.tmpdir}/bagu-test-images
+    image-url-prefix: /eightleggedessay/uploads/images
+  ai:
+    base-url: http://localhost:19999/v1
+    api-key: test-key
+    model: mimo-v2.6-flash
+    per-user-per-minute: 5
+    per-user-per-day: 20
+    global-per-day: 50

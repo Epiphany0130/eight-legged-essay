@@ -1,0 +1,41 @@
+server:
+  port: ${SERVER_PORT:8086}
+
+spring:
+  application:
+    name: bagu-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/eight_legged_essay?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:dev}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 120MB
+      max-request-size: 120MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-me-in-production-to-a-long-random-256-bit-secret-key-please}
+    expiration-ms: ${JWT_EXPIRATION_MS:604800000}
+  auth:
+    register-invite-code: ${REGISTER_INVITE_CODE:bagu2026}
+    admin-username: ${ADMIN_USERNAME:admin}
+    admin-password: ${ADMIN_PASSWORD:}
+  storage:
+    image-dir: ${IMAGE_UPLOAD_DIR:/opt/eightleggedessay/uploads/images}
+    image-url-prefix: ${IMAGE_URL_PREFIX:/eightleggedessay/uploads/images}
+  ai:
+    base-url: ${MIMO_BASE_URL:https://api.xiaomimimo.com/v1}
+    api-key: ${MIMO_API_KEY:}
+    model: ${MIMO_MODEL:mimo-v2.6-flash}
+    per-user-per-minute: ${AI_PER_USER_PER_MINUTE:10}
+    per-user-per-day: ${AI_PER_USER_PER_DAY:100}
+    global-per-day: ${AI_GLOBAL_DAILY_LIMIT:500}
