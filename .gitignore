@@ -1,0 +1,24 @@
+# OS & IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Secrets & env
+.env
+.env.*
+!.env.example
+
+# Backend (Maven / Java)
+backend/target/
+*.log
+*.jar
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Uploads & large PDFs
+uploads/
+*.pdf
