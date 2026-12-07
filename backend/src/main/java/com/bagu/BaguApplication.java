@@ -1,5 +1,6 @@
 package com.bagu;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -8,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import com.bagu.config.AppProperties;
 
 @SpringBootApplication
-@MapperScan("com.bagu")
+@MapperScan(value = "com.bagu", annotationClass = Mapper.class)
 @EnableAsync
 @EnableConfigurationProperties(AppProperties.class)
 public class BaguApplication {
