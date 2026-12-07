@@ -53,6 +53,37 @@ public class AiRateLimiter {
         userMinCounter.incrementAndGet();
     }
 
+    public record QuotaStatus(
+            int dailyLimit,
+            int usedToday,
+            int remainingToday,
+            int costPerEvaluation,
+            int costPerTutorMessage,
+            int globalDailyLimit,
+            int globalRemainingToday
+    ) {}
+
+    public QuotaStatus getQuotaStatus(Long userId) {
+        String today = LocalDate.now().toString();
+        int globalLimit = Math.max(0, properties.getAi().getGlobalPerDay());
+        int userDayLimit = Math.max(0, properties.getAi().getPerUserPerDay());
+
+        int globalUsed = globalDayCounts.getOrDefault(today, new AtomicInteger(0)).get();
+        int userUsed = userDayCounts.getOrDefault(userId + ":" + today, new AtomicInteger(0)).get();
+        int globalRemaining = Math.max(0, globalLimit - globalUsed);
+        int userRemaining = Math.max(0, Math.min(userDayLimit - userUsed, globalRemaining));
+
+        return new QuotaStatus(
+                userDayLimit,
+                userUsed,
+                userRemaining,
+                1,
+                1,
+                globalLimit,
+                globalRemaining
+        );
+    }
+
     public void resetForTest() {
         userMinuteCounts.clear();
         userDayCounts.clear();

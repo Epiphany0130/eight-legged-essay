@@ -1,5 +1,15 @@
 export type MasteryStatus = 'UNPRACTICED' | 'UNKNOWN' | 'VAGUE' | 'MASTERED';
 
+export interface AiQuotaStatus {
+  dailyLimit: number;
+  usedToday: number;
+  remainingToday: number;
+  costPerEvaluation: number;
+  costPerTutorMessage: number;
+  globalDailyLimit: number;
+  globalRemainingToday: number;
+}
+
 export interface UserInfo {
   id: number;
   username: string;

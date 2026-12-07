@@ -1,4 +1,5 @@
 import type {
+  AiQuotaStatus,
   AttemptResponse,
   CategoryStats,
   MasteryStatus,
@@ -74,6 +75,9 @@ export const api = {
   },
   me() {
     return request<UserInfo>('/auth/me');
+  },
+  getAiQuota() {
+    return request<AiQuotaStatus>('/ai/quota');
   },
   listCategories() {
     return request<CategoryStats[]>('/categories');

@@ -1,24 +1,37 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, getToken, setToken } from '../api/client';
-import type { UserInfo } from '../types';
+import type { AiQuotaStatus, UserInfo } from '../types';
 
 interface AuthContextValue {
   user: UserInfo | null;
+  quota: AiQuotaStatus | null;
   loading: boolean;
   loginSuccess: (token: string, user: UserInfo) => void;
   logout: () => void;
+  refreshQuota: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
+  quota: null,
   loading: true,
   loginSuccess: () => {},
   logout: () => {},
+  refreshQuota: () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserInfo | null>(null);
+  const [quota, setQuota] = useState<AiQuotaStatus | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const refreshQuota = useCallback(() => {
+    if (!getToken()) return;
+    api
+      .getAiQuota()
+      .then(setQuota)
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const token = getToken();
@@ -28,7 +41,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     api
       .me()
-      .then((u) => setUser(u))
+      .then((u) => {
+        setUser(u);
+        api.getAiQuota().then(setQuota).catch(() => {});
+      })
       .catch(() => {
         setToken(null);
         setUser(null);
@@ -39,15 +55,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginSuccess = (token: string, u: UserInfo) => {
     setToken(token);
     setUser(u);
+    api.getAiQuota().then(setQuota).catch(() => {});
   };
 
   const logout = () => {
     setToken(null);
     setUser(null);
+    setQuota(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, loginSuccess, logout }}>
+    <AuthContext.Provider value={{ user, quota, loading, loginSuccess, logout, refreshQuota }}>
       {children}
     </AuthContext.Provider>
   );

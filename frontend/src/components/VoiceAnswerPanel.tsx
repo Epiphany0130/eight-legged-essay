@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Send, Sparkles, History } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { MASTERY_META, type AttemptResponse, type MasteryStatus } from '../types';
 
 interface SpeechRecognitionLike {
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
+  const { quota, refreshQuota } = useAuth();
   const [answer, setAnswer] = useState('');
   const [interim, setInterim] = useState('');
   const [usedVoice, setUsedVoice] = useState(false);
@@ -144,6 +146,7 @@ export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
       if (res.updatedMasteryStatus && onAutoMastery) {
         onAutoMastery(res.updatedMasteryStatus);
       }
+      refreshQuota();
     } catch (e: any) {
       setError(e?.message || 'AI 点评失败，但你仍可直接点击「查看解析」核对答案');
     } finally {
@@ -153,10 +156,15 @@ export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-indigo-800 flex items-center justify-between gap-2">
-        <span>
+      <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 text-xs sm:text-sm text-indigo-800 space-y-1">
+        <div>
           建议优先使用<strong>语音识别转文字</strong>口述回答，更能模拟真实面试开口表达的感觉；不方便开口时也可以直接打字。
-        </span>
+        </div>
+        <div className="text-xs text-indigo-700/90">
+          积分说明：每次提交 AI 分析消耗 <strong>1 积分</strong>
+          {quota ? `（今日剩余 ${quota.remainingToday}/${quota.dailyLimit} 积分）` : ''}；
+          <strong>直接点击上方「查看解析」学习不会消耗任何积分</strong>。
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2.5">
@@ -214,7 +222,7 @@ export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
             className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
-            <span>{submitting ? 'AI 正在分析回答...' : '提交给 AI 分析'}</span>
+            <span>{submitting ? 'AI 正在分析回答...' : '提交给 AI 分析（-1 积分）'}</span>
           </button>
         </div>
       </div>

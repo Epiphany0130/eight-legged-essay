@@ -121,6 +121,14 @@ class AiPracticeTest {
                 .andExpect(jsonPath("$.data.inputMode").value("VOICE"))
                 .andExpect(jsonPath("$.data.feedback.coveredPoints[0]").value("RDB"));
 
+        // Verify quota endpoint reflects 1 consumed credit (and does not consume credits itself)
+        mockMvc.perform(get("/api/ai/quota")
+                        .header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.dailyLimit").value(20))
+                .andExpect(jsonPath("$.data.usedToday").value(1))
+                .andExpect(jsonPath("$.data.remainingToday").value(19));
+
         // Verify mastery was automatically persisted to MASTERED
         mockMvc.perform(get("/api/questions/" + qId)
                         .header("Authorization", "Bearer " + userToken))

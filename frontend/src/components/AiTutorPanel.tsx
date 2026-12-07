@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { MessageSquare, RotateCcw, Send } from 'lucide-react';
 import { api } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import type { TutorMessage } from '../types';
 import { MarkdownAnswer } from './MarkdownAnswer';
 
 export function AiTutorPanel({ questionId }: { questionId: number }) {
+  const { quota, refreshQuota } = useAuth();
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -58,6 +60,7 @@ export function AiTutorPanel({ questionId }: { questionId: number }) {
         }
         setStreamingText('');
         setStreaming(false);
+        refreshQuota();
       },
       (errMsg) => {
         setError(errMsg);
@@ -76,9 +79,10 @@ export function AiTutorPanel({ questionId }: { questionId: number }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-slate-500">
-          AI 导师会通过多轮提问一步步带你把这道八股文彻底讲透，不直接剧透全文。
+          AI 导师多轮引导教学（每轮回复消耗 <strong>1 积分</strong>
+          {quota ? `，今日剩余 ${quota.remainingToday}/${quota.dailyLimit}` : ''}；直接看解析不消耗积分）。
         </p>
         {messages.length > 0 && (
           <button

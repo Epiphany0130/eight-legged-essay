@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Shuffle, Upload, Settings, LogOut } from 'lucide-react';
+import { BookOpen, Shuffle, Upload, Settings, LogOut, Coins } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, quota, logout } = useAuth();
   const { pathname } = useLocation();
 
   if (!user) return null;
@@ -48,6 +48,21 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {quota && (
+            <div
+              title={`今日剩余 AI 积分 ${quota.remainingToday} / ${quota.dailyLimit}（AI 模拟点评与 AI 引导各消耗 1 积分；直接刷题、抽题、查看解析均不消耗积分）`}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                quota.remainingToday > 0
+                  ? 'border-amber-200 bg-amber-50 text-amber-800'
+                  : 'border-rose-200 bg-rose-50 text-rose-700'
+              }`}
+            >
+              <Coins className="h-3.5 w-3.5" />
+              <span>
+                AI 积分 {quota.remainingToday}/{quota.dailyLimit}
+              </span>
+            </div>
+          )}
           <span className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
             {user.username}
             {user.role === 'ADMIN' && (

@@ -44,18 +44,23 @@ export function QuestionStage({ question, savingMastery, onMasteryChange, onAuto
             onChange={onMasteryChange}
           />
 
-          <button
-            type="button"
-            onClick={() => setShowAnswer((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-              showAnswer
-                ? 'border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
-                : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
-            }`}
-          >
-            {showAnswer ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            <span>{showAnswer ? '收起解析' : '查看解析'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
+              直接看解析 · 0 积分
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowAnswer((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+                showAnswer
+                  ? 'border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+              }`}
+            >
+              {showAnswer ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              <span>{showAnswer ? '收起解析' : '查看解析'}</span>
+            </button>
+          </div>
         </div>
 
         {showAnswer && (
