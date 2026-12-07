@@ -50,7 +50,12 @@ export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
     stopListening();
     api
       .listAttempts(questionId)
-      .then((list) => setAttempts(list))
+      .then((list) => {
+        setAttempts(list);
+        if (list.length > 0) {
+          setLatest(list[0]);
+        }
+      })
       .catch(() => setAttempts([]));
     return () => stopListening();
   }, [questionId]);
@@ -220,13 +225,13 @@ export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
         </div>
       )}
 
-      {latest && <EvaluationCard attempt={latest} />}
+      {latest && <EvaluationCard attempt={latest} showAnswer />}
 
-      {showHistory && attempts.length > 0 && (
+      {showHistory && attempts.length > 1 && (
         <div className="space-y-3 border-t border-slate-200 pt-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">历史作答</h4>
-          {attempts.map((a) => (
-            <EvaluationCard key={a.id} attempt={a} compact />
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">更早的作答记录</h4>
+          {attempts.slice(1).map((a) => (
+            <EvaluationCard key={a.id} attempt={a} showAnswer />
           ))}
         </div>
       )}
@@ -234,7 +239,7 @@ export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
   );
 }
 
-function EvaluationCard({ attempt, compact }: { attempt: AttemptResponse; compact?: boolean }) {
+function EvaluationCard({ attempt, showAnswer }: { attempt: AttemptResponse; showAnswer?: boolean }) {
   const { feedback } = attempt;
   const masteryMeta = attempt.updatedMasteryStatus ? MASTERY_META[attempt.updatedMasteryStatus] : null;
   return (
@@ -257,7 +262,7 @@ function EvaluationCard({ attempt, compact }: { attempt: AttemptResponse; compac
         </div>
       </div>
 
-      {compact && (
+      {showAnswer && (
         <p className="rounded-lg bg-white p-2.5 text-xs text-slate-600 border border-slate-200">
           你的回答：{attempt.userAnswer}
         </p>

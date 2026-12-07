@@ -279,8 +279,19 @@ public class QuestionService {
             qw.like(QuestionEntity::getTitle, keyword.trim());
         }
         List<QuestionEntity> questions = questionMapper.selectList(qw);
-        Map<Long, String> catNames = categoryMapper.selectList(null).stream()
+        List<CategoryEntity> allCats = categoryMapper.selectList(null);
+        Map<Long, String> catNames = allCats.stream()
                 .collect(Collectors.toMap(CategoryEntity::getId, CategoryEntity::getName, (a, b) -> a));
+        Map<Long, Integer> catSortOrders = allCats.stream()
+                .collect(Collectors.toMap(
+                        CategoryEntity::getId,
+                        c -> c.getSortOrder() != null ? c.getSortOrder() : Integer.MAX_VALUE,
+                        (a, b) -> a
+                ));
+        questions.sort(Comparator
+                .comparingInt((QuestionEntity q) -> catSortOrders.getOrDefault(q.getCategoryId(), Integer.MAX_VALUE))
+                .thenComparingInt(q -> q.getSortOrder() != null ? q.getSortOrder() : 0)
+                .thenComparingLong(QuestionEntity::getId));
         Map<Long, String> progressMap = loadProgressMap(userId);
 
         Set<String> statusFilter = null;

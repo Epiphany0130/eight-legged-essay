@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ListFilter, Search, X } from 'lucide-react';
 import { api } from '../api/client';
 import {
@@ -11,12 +12,19 @@ import {
 import { QuestionStage } from '../components/QuestionStage';
 
 export function StudyPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [categories, setCategories] = useState<CategoryStats[]>([]);
-  const [selectedCat, setSelectedCat] = useState<number | null>(null);
-  const [masteryFilter, setMasteryFilter] = useState<string>('ALL');
+  const [selectedCat, setSelectedCat] = useState<number | null>(() => {
+    const raw = searchParams.get('cat');
+    return raw ? Number(raw) : null;
+  });
+  const [masteryFilter, setMasteryFilter] = useState<string>(() => searchParams.get('mastery') || 'ALL');
   const [keyword, setKeyword] = useState('');
   const [questions, setQuestions] = useState<QuestionSummary[]>([]);
-  const [activeId, setActiveId] = useState<number | null>(null);
+  const [activeId, setActiveId] = useState<number | null>(() => {
+    const raw = searchParams.get('q');
+    return raw ? Number(raw) : null;
+  });
   const [detail, setDetail] = useState<QuestionDetail | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
@@ -49,12 +57,20 @@ export function StudyPage() {
 
   useEffect(() => {
     if (!activeId) return;
+    const next = new URLSearchParams(searchParams);
+    next.set('q', String(activeId));
+    if (selectedCat) next.set('cat', String(selectedCat));
+    else next.delete('cat');
+    if (masteryFilter !== 'ALL') next.set('mastery', masteryFilter);
+    else next.delete('mastery');
+    setSearchParams(next, { replace: true });
+
     setLoadingDetail(true);
     api
       .getQuestion(activeId)
       .then(setDetail)
       .finally(() => setLoadingDetail(false));
-  }, [activeId]);
+  }, [activeId, selectedCat, masteryFilter]);
 
   const currentIndex = useMemo(
     () => questions.findIndex((q) => q.id === activeId),
