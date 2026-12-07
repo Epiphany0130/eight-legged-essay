@@ -10,10 +10,11 @@ interface Props {
   question: QuestionDetail;
   savingMastery?: boolean;
   onMasteryChange: (status: MasteryStatus) => void;
+  onAutoMastery?: (status: MasteryStatus) => void;
   headerActions?: React.ReactNode;
 }
 
-export function QuestionStage({ question, savingMastery, onMasteryChange, headerActions }: Props) {
+export function QuestionStage({ question, savingMastery, onMasteryChange, onAutoMastery, headerActions }: Props) {
   // Spoiler-free by default: hide answer until user clicks "查看解析"
   const [showAnswer, setShowAnswer] = useState(false);
   const [activeTab, setActiveTab] = useState<'mock' | 'tutor'>('mock');
@@ -60,12 +61,15 @@ export function QuestionStage({ question, savingMastery, onMasteryChange, header
         {showAnswer && (
           <div
             data-testid="reference-answer-panel"
-            className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-5"
+            className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-6"
           >
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-              参考解析
+            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700">
+                参考解析
+              </span>
+              <span className="text-[11px] text-slate-400">已自动优化排版与重点高亮</span>
             </div>
-            <MarkdownAnswer content={question.answerMarkdown} />
+            <MarkdownAnswer content={question.answerMarkdown} formatRaw />
           </div>
         )}
       </div>
@@ -99,7 +103,10 @@ export function QuestionStage({ question, savingMastery, onMasteryChange, header
         </div>
 
         {activeTab === 'mock' ? (
-          <VoiceAnswerPanel questionId={question.id} />
+          <VoiceAnswerPanel
+            questionId={question.id}
+            onAutoMastery={onAutoMastery ?? onMasteryChange}
+          />
         ) : (
           <AiTutorPanel questionId={question.id} />
         )}

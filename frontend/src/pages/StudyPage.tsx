@@ -67,6 +67,15 @@ export function StudyPage() {
     setActiveId(questions[nextIdx].id);
   };
 
+  const handleAutoMastery = (status: MasteryStatus) => {
+    if (!detail) return;
+    setDetail({ ...detail, masteryStatus: status });
+    setQuestions((prev) =>
+      prev.map((q) => (q.id === detail.id ? { ...q, masteryStatus: status } : q))
+    );
+    loadCategories();
+  };
+
   const handleMasteryChange = async (status: MasteryStatus) => {
     if (!detail) return;
     setSavingMastery(true);
@@ -220,6 +229,7 @@ export function StudyPage() {
               question={detail}
               savingMastery={savingMastery}
               onMasteryChange={handleMasteryChange}
+              onAutoMastery={handleAutoMastery}
               headerActions={
                 <div className="flex items-center gap-1.5">
                   <button

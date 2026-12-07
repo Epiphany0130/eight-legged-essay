@@ -211,7 +211,7 @@ export function AdminImportPage() {
 
                 {previewIdx === idx ? (
                   <div className="rounded-lg bg-slate-50 p-3 border border-slate-200">
-                    <MarkdownAnswer content={item.answerMarkdown} />
+                    <MarkdownAnswer content={item.answerMarkdown} formatRaw />
                   </div>
                 ) : (
                   <textarea

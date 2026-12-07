@@ -98,17 +98,25 @@ class AiPracticeTest {
         long qId = seedQuestion(adminToken, "Redis 持久化", "Redis 持久化方式有哪些？");
 
         when(mimoClient.chatCompletion(anyList(), anyInt())).thenReturn("""
-                {"score":85,"summary":"要点基本覆盖，可以补充混合持久化。","coveredPoints":["RDB","AOF"],"missingPoints":["混合持久化"],"suggestions":["先总后分回答"]}
+                {"score":85,"suggestedMastery":"MASTERED","correctedAnswer":"有 RDB 和 AOF 两种持久化方式。","summary":"要点基本覆盖，可以补充混合持久化。","coveredPoints":["RDB","AOF"],"missingPoints":["混合持久化"],"suggestions":["先总后分回答"]}
                 """);
 
         mockMvc.perform(post("/api/questions/" + qId + "/evaluate")
                         .header("Authorization", "Bearer " + userToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new AiDtos.EvaluateRequest("有 RDB 和 AOF 两种。", "VOICE"))))
+                        .content(objectMapper.writeValueAsString(new AiDtos.EvaluateRequest("有阿DB和AO F两种。", "VOICE"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.score").value(85))
+                .andExpect(jsonPath("$.data.updatedMasteryStatus").value("MASTERED"))
+                .andExpect(jsonPath("$.data.feedback.correctedAnswer").value("有 RDB 和 AOF 两种持久化方式。"))
                 .andExpect(jsonPath("$.data.inputMode").value("VOICE"))
                 .andExpect(jsonPath("$.data.feedback.coveredPoints[0]").value("RDB"));
+
+        // Verify mastery was automatically persisted to MASTERED
+        mockMvc.perform(get("/api/questions/" + qId)
+                        .header("Authorization", "Bearer " + userToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.masteryStatus").value("MASTERED"));
 
         // History endpoint returns saved attempt
         mockMvc.perform(get("/api/questions/" + qId + "/attempts")

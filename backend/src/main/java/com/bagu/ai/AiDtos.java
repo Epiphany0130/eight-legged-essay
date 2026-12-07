@@ -14,6 +14,8 @@ public class AiDtos {
     public record EvaluationFeedback(
             int score,
             String summary,
+            String correctedAnswer,
+            String suggestedMastery,
             List<String> coveredPoints,
             List<String> missingPoints,
             List<String> suggestions
@@ -25,6 +27,7 @@ public class AiDtos {
             String userAnswer,
             String inputMode,
             int score,
+            String updatedMasteryStatus,
             EvaluationFeedback feedback,
             LocalDateTime createdAt
     ) {}

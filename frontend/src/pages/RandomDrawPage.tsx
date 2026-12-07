@@ -103,6 +103,7 @@ export function RandomDrawPage() {
           question={question}
           savingMastery={savingMastery}
           onMasteryChange={handleMasteryChange}
+          onAutoMastery={(status) => setQuestion((prev) => (prev ? { ...prev, masteryStatus: status } : prev))}
         />
       )}
     </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Send, Sparkles, History } from 'lucide-react';
 import { api } from '../api/client';
-import type { AttemptResponse } from '../types';
+import { MASTERY_META, type AttemptResponse, type MasteryStatus } from '../types';
 
 interface SpeechRecognitionLike {
   lang: string;
@@ -21,9 +21,10 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
 
 interface Props {
   questionId: number;
+  onAutoMastery?: (status: MasteryStatus) => void;
 }
 
-export function VoiceAnswerPanel({ questionId }: Props) {
+export function VoiceAnswerPanel({ questionId, onAutoMastery }: Props) {
   const [answer, setAnswer] = useState('');
   const [interim, setInterim] = useState('');
   const [usedVoice, setUsedVoice] = useState(false);
@@ -135,6 +136,9 @@ export function VoiceAnswerPanel({ questionId }: Props) {
       const res = await api.evaluateAnswer(questionId, text, usedVoice ? 'VOICE' : 'TEXT');
       setLatest(res);
       setAttempts((prev) => [res, ...prev]);
+      if (res.updatedMasteryStatus && onAutoMastery) {
+        onAutoMastery(res.updatedMasteryStatus);
+      }
     } catch (e: any) {
       setError(e?.message || 'AI 点评失败，但你仍可直接点击「查看解析」核对答案');
     } finally {
@@ -232,15 +236,21 @@ export function VoiceAnswerPanel({ questionId }: Props) {
 
 function EvaluationCard({ attempt, compact }: { attempt: AttemptResponse; compact?: boolean }) {
   const { feedback } = attempt;
+  const masteryMeta = attempt.updatedMasteryStatus ? MASTERY_META[attempt.updatedMasteryStatus] : null;
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Sparkles className="h-4 w-4 text-indigo-600" />
           <span className="font-semibold text-slate-900 text-sm">AI 面试官点评</span>
           <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
             {attempt.score} 分
           </span>
+          {masteryMeta && (
+            <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${masteryMeta.badge}`}>
+              自动标记：{masteryMeta.label}
+            </span>
+          )}
           <span className="text-xs text-slate-400">
             {attempt.inputMode === 'VOICE' ? '语音作答' : '文字作答'}
           </span>
@@ -251,6 +261,13 @@ function EvaluationCard({ attempt, compact }: { attempt: AttemptResponse; compac
         <p className="rounded-lg bg-white p-2.5 text-xs text-slate-600 border border-slate-200">
           你的回答：{attempt.userAnswer}
         </p>
+      )}
+
+      {feedback.correctedAnswer && (
+        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+          <span className="font-semibold">AI 语音智能纠错理解：</span>
+          {feedback.correctedAnswer}
+        </div>
       )}
 
       <p className="text-sm text-slate-800 leading-relaxed">{feedback.summary}</p>

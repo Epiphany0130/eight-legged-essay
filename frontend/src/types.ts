@@ -40,6 +40,8 @@ export interface QuestionDetail {
 export interface EvaluationFeedback {
   score: number;
   summary: string;
+  correctedAnswer?: string;
+  suggestedMastery?: MasteryStatus;
   coveredPoints: string[];
   missingPoints: string[];
   suggestions: string[];
@@ -51,6 +53,7 @@ export interface AttemptResponse {
   userAnswer: string;
   inputMode: 'VOICE' | 'TEXT';
   score: number;
+  updatedMasteryStatus?: MasteryStatus;
   feedback: EvaluationFeedback;
   createdAt: string;
 }
