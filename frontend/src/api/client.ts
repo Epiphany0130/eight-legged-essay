@@ -1,4 +1,5 @@
 import type {
+  AdminUserView,
   AiQuotaStatus,
   AttemptResponse,
   CategoryStats,
@@ -236,5 +237,23 @@ export const api = {
   },
   adminDeleteQuestion(id: number) {
     return request<void>(`/admin/questions/${id}`, { method: 'DELETE' });
+  },
+  adminListUsers() {
+    return request<AdminUserView[]>('/admin/users');
+  },
+  adminTopUpCredits(id: number, delta: number) {
+    return request<AdminUserView>(`/admin/users/${id}/credits`, {
+      method: 'POST',
+      body: JSON.stringify({ delta }),
+    });
+  },
+  adminUpdateUserStatus(id: number, enabled: boolean) {
+    return request<AdminUserView>(`/admin/users/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    });
+  },
+  adminDeleteUser(id: number) {
+    return request<void>(`/admin/users/${id}`, { method: 'DELETE' });
   },
 };

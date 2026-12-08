@@ -18,7 +18,7 @@ export function LoginPage() {
     try {
       const res = await api.login(username, password);
       loginSuccess(res.token, res.user);
-      navigate('/', { replace: true });
+      navigate(res.user.role === 'ADMIN' ? '/admin/questions' : '/', { replace: true });
     } catch (err: any) {
       setError(err?.message || '登录失败');
     } finally {

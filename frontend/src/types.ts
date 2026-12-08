@@ -3,11 +3,24 @@ export type MasteryStatus = 'UNPRACTICED' | 'UNKNOWN' | 'VAGUE' | 'MASTERED';
 export interface AiQuotaStatus {
   dailyLimit: number;
   usedToday: number;
+  bonusCredits: number;
   remainingToday: number;
   costPerEvaluation: number;
   costPerTutorMessage: number;
   globalDailyLimit: number;
   globalRemainingToday: number;
+}
+
+export interface AdminUserView {
+  id: number;
+  username: string;
+  role: 'USER' | 'ADMIN';
+  enabled: boolean;
+  dailyLimit: number;
+  usedToday: number;
+  bonusCredits: number;
+  remainingToday: number;
+  createdAt: string;
 }
 
 export interface UserInfo {

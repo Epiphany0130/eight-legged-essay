@@ -7,8 +7,17 @@ import { StudyPage } from './pages/StudyPage';
 import { RandomDrawPage } from './pages/RandomDrawPage';
 import { AdminImportPage } from './pages/AdminImportPage';
 import { AdminQuestionsPage } from './pages/AdminQuestionsPage';
+import { AdminUsersPage } from './pages/AdminUsersPage';
 
-function Protected({ children, adminOnly = false }: { children: React.ReactNode; adminOnly?: boolean }) {
+function Protected({
+  children,
+  adminOnly = false,
+  userOnly = false,
+}: {
+  children: React.ReactNode;
+  adminOnly?: boolean;
+  userOnly?: boolean;
+}) {
   const { user, loading } = useAuth();
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center text-sm text-slate-400">加载中...</div>;
@@ -18,6 +27,9 @@ function Protected({ children, adminOnly = false }: { children: React.ReactNode;
   }
   if (adminOnly && user.role !== 'ADMIN') {
     return <Navigate to="/" replace />;
+  }
+  if (userOnly && user.role === 'ADMIN') {
+    return <Navigate to="/admin/questions" replace />;
   }
   return (
     <div className="min-h-screen bg-slate-50">
@@ -37,7 +49,7 @@ export default function App() {
           <Route
             path="/"
             element={
-              <Protected>
+              <Protected userOnly>
                 <StudyPage />
               </Protected>
             }
@@ -45,7 +57,7 @@ export default function App() {
           <Route
             path="/random"
             element={
-              <Protected>
+              <Protected userOnly>
                 <RandomDrawPage />
               </Protected>
             }
@@ -63,6 +75,14 @@ export default function App() {
             element={
               <Protected adminOnly>
                 <AdminQuestionsPage />
+              </Protected>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <Protected adminOnly>
+                <AdminUsersPage />
               </Protected>
             }
           />
